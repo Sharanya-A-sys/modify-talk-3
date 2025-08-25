@@ -1,0 +1,32 @@
+#include "PTTButtonWidget.h"
+#include "Global.h"
+
+PTTButtonWidget::PTTButtonWidget(QWidget *p) : QWidget(p) {
+    setupUi(this);
+
+    setWindowFlags(Qt::Tool | Qt::WindowStaysOnTopHint);
+
+    // Set default color to red when not pressed
+    ui->qpbPushToTalk->setStyleSheet("background-color: red;");
+
+    if (!Global::get().s.qbaPTTButtonWindowGeometry.isEmpty()) {
+        restoreGeometry(Global::get().s.qbaPTTButtonWindowGeometry);
+    }
+}
+
+void PTTButtonWidget::closeEvent(QCloseEvent *e) {
+    Global::get().s.qbaPTTButtonWindowGeometry = saveGeometry();
+    QWidget::closeEvent(e);
+}
+
+void PTTButtonWidget::on_qpbPushToTalk_pressed() {
+    // Change to green when pressed
+    ui->qpbPushToTalk->setStyleSheet("background-color: green;");
+    emit triggered(true, QVariant());
+}
+
+void PTTButtonWidget::on_qpbPushToTalk_released() {
+    // Change back to red when released
+    ui->qpbPushToTalk->setStyleSheet("background-color: red;");
+    emit triggered(false, QVariant());
+}
